@@ -55,11 +55,15 @@ public final class Function<Input: FunctionValue, Output: Codable & Sendable>: S
     }
     
     public func callAsFunction(_ input: Input, context: Chat, callID: String) async throws -> FunctionResult {
-        let result = try await function(input, context)
-        return FunctionResult(
-            callID: callID,
-            result: try! result.jsonText
-        )
+//        do {
+            let result = try await function(input, context)
+            return FunctionResult(
+                callID: callID,
+                result: try! result.jsonText
+            )
+//        } catch {
+//            return FunctionResult(callID: callID, result: error.localizedDescription)
+//        }
     }
     
     public func callAsFunction(_ input: any FunctionValue, context: Chat, callID: String) async throws -> FunctionResult {
@@ -75,6 +79,10 @@ public final class Function<Input: FunctionValue, Output: Codable & Sendable>: S
     
     public func callAsFunction(_ input: String, context: Chat, callID: String) async throws -> FunctionResult {
         let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom({ decoder in
+            let string = try decoder.singleValueContainer().decode(String.self)
+            return try Date(string.uppercased(), strategy: .iso8601)
+        })
         guard let data = input.data(using: .utf8),
             let resolvedInput = try? decoder.decode(Input.self, from: data) else {
             throw FunctionCallError.incorrectInput
@@ -134,7 +142,6 @@ fileprivate extension Encodable {
 
 
 @MainActor
-//@dynamicMemberLookup
 public enum FunctionRegistry {
     public private(set) static var tools: [String: any FunctionProtocol] = [:]
     

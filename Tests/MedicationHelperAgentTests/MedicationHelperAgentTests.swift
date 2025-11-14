@@ -78,14 +78,3 @@ import OpenAIAgentic
     
     print(chat.transcript)
 }
-
-@MainActor @Test func doctool() async throws {
-//    print(try! MedicationDocumentRequest.openAISchema.jsonText)
-    let chat = Chat(messages: [
-        Message.user(.text("자낙스랑 우유를 같이 먹어도 괜찮아?"))
-    ], availableTools: [
-        #tool(medicationDocTool)
-    ])
-    
-    try await chat.send()
-}

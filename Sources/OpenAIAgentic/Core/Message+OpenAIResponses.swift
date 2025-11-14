@@ -72,7 +72,6 @@ public extension Collection where Element: ConversationItem {
             
             let textOptions = CreateModelResponseQuery.TextResponseConfigurationOptions.jsonSchema(.init(name: outputSchemaName, schema: schema, description: nil, strict: true))
             query = CreateModelResponseQuery(input: .inputItemList(self.asOpenAIMessages), model: model, text: textOptions)
-//            CreateModelResponseQuery(input: <#T##Input#>, model: <#T##String#>)
         } else {
             query = CreateModelResponseQuery(input: .inputItemList(self.asOpenAIMessages), model: model)
         }
