@@ -116,6 +116,9 @@ func schemaFieldToOpenAIFormat(key: KeywordIdentifier, value: JSONValue) -> JSON
     case "format":
         guard let string = value.string else { fatalError() }
         return JSONSchemaField.format(string)
+    case "pattern":
+        guard let string = value.string else { fatalError() }
+        return JSONSchemaField.pattern(string)
 //        print(value)
 //        let mapped = dictionary.compactMap {
 //            guard let subSchema = item.value.object else { return nil }

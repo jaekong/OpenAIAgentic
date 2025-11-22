@@ -12,6 +12,12 @@ public protocol ConversationItem:
     var role: Role { get set }
 }
 
+public extension [any ConversationItem] {
+    var messages: [Message] {
+        self.compactMap { $0 as? Message }
+    }
+}
+
 public struct Message: ConversationItem {
     public let id = UUID().uuidString
     public var role: Role
@@ -58,6 +64,18 @@ public enum MessageContent: Codable, Sendable, CustomStringConvertible, Hashable
         case .text(let content): content
         case .image(let data): "Image Data (\(data.count) bytes)"
         case .array(let members): "[\(members.map { $0.description }.joined(separator: ", "))]"
+        }
+    }
+}
+
+public extension MessageContent {
+    var imageData: Data? {
+        if case .image(let data) = self {
+            return data
+        } else if case .array(let array) = self {
+            return array.compactMap { $0.imageData }.last
+        } else {
+            return nil
         }
     }
 }
