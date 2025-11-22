@@ -19,13 +19,14 @@ import OpenAI
         self.openAITranscript.unresolvedFunctionCalls
     }
     
-    func getResponse(for message: Message, openAIAPI: OpenAI = .shared) async throws {
+    func getResponse(for message: Message) async throws {
         self.openAITranscript.append(message.asOpenAIMessage)
         self.transcript.append(message)
-        try await self.getResponse(openAIAPI: openAIAPI)
+        try await self.getResponse()
     }
     
-    func getResponse(openAIAPI: OpenAI = .shared) async throws {
+    func getResponse() async throws {
+        let openAIAPI = await OpenAIAPI.shared.openAI
         while true {
             let response = try await openAIAPI.responses.createResponse(query: self.openAIQuery())
             

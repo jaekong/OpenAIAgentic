@@ -52,6 +52,24 @@ public extension OutputItem.Schemas.FunctionToolCall {
     }
 }
 
-public extension OpenAI {
-    static let shared = OpenAI(apiToken: ProcessInfo.processInfo.environment["OPENAI_API_KEY"]!)
+//public extension OpenAI {
+//    @MainActor static var shared = OpenAI(apiToken: ProcessInfo.processInfo.environment["OPENAI_API_KEY"]!)
+//    
+//    @MainActor static func setup(apiKey: String) {
+//        shared = OpenAI(apiToken: apiKey)
+//    }
+//}
+
+public actor OpenAIAPI {
+    static public let shared: OpenAIAPI = OpenAIAPI()
+    
+    private var apiKey: String = ProcessInfo.processInfo.environment["OPENAI_API_KEY"] ?? ""
+    
+    public func setup(apiKey: String) {
+        self.apiKey = apiKey
+    }
+    
+    public var openAI: OpenAI {
+        OpenAI(apiToken: self.apiKey)
+    }
 }

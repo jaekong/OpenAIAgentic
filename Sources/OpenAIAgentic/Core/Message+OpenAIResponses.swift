@@ -64,8 +64,9 @@ public extension Collection where Element: ConversationItem {
         }
     }
     
-    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)? = nil, outputSchemaName: String = "Output", openAIAPI: OpenAI = .shared) async throws -> ResponseObject {
+    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)? = nil, outputSchemaName: String = "Output") async throws -> ResponseObject {
         let query: CreateModelResponseQuery
+        let openAIAPI = await OpenAIAPI.shared.openAI
         
         if let outputType {
             let schema = JSONSchemaDefinition.jsonSchema(outputType.openAISchema)
@@ -79,7 +80,8 @@ public extension Collection where Element: ConversationItem {
         return try await openAIAPI.responses.createResponse(query: query)
     }
     
-    func getResponse(model: Model = Model.gpt5_mini, openAIAPI: OpenAI = .shared) async throws -> ResponseObject {
+    func getResponse(model: Model = Model.gpt5_mini) async throws -> ResponseObject {
+        let openAIAPI = await OpenAIAPI.shared.openAI
         let query = CreateModelResponseQuery(input: .inputItemList(self.asOpenAIMessages), model: model)
         return try await openAIAPI.responses.createResponse(query: query)
     }
@@ -92,7 +94,8 @@ public extension [any ConversationItem] {
         }
     }
     
-    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)?, outputSchemaName: String = "Output", openAIAPI: OpenAI = .shared) async throws -> ResponseObject {
+    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)?, outputSchemaName: String = "Output") async throws -> ResponseObject {
+        let openAIAPI = await OpenAIAPI.shared.openAI
         let query: CreateModelResponseQuery
         
         if let outputType {
