@@ -64,7 +64,7 @@ public extension Collection where Element: ConversationItem {
         }
     }
     
-    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)? = nil, outputSchemaName: String = "Output") async throws -> ResponseObject {
+    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)? = nil, outputSchemaName: String = "Output", openAIAPI: OpenAI = .shared) async throws -> ResponseObject {
         let query: CreateModelResponseQuery
         
         if let outputType {
@@ -76,12 +76,12 @@ public extension Collection where Element: ConversationItem {
             query = CreateModelResponseQuery(input: .inputItemList(self.asOpenAIMessages), model: model)
         }
         
-        return try await OpenAI.shared.responses.createResponse(query: query)
+        return try await openAIAPI.responses.createResponse(query: query)
     }
     
-    func getResponse(model: Model = Model.gpt5_mini) async throws -> ResponseObject {
+    func getResponse(model: Model = Model.gpt5_mini, openAIAPI: OpenAI = .shared) async throws -> ResponseObject {
         let query = CreateModelResponseQuery(input: .inputItemList(self.asOpenAIMessages), model: model)
-        return try await OpenAI.shared.responses.createResponse(query: query)
+        return try await openAIAPI.responses.createResponse(query: query)
     }
 }
 
@@ -92,7 +92,7 @@ public extension [any ConversationItem] {
         }
     }
     
-    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)?, outputSchemaName: String = "Output") async throws -> ResponseObject {
+    func getResponse<T: Schemable>(model: Model = Model.gpt5_mini, outputType: (T.Type)?, outputSchemaName: String = "Output", openAIAPI: OpenAI = .shared) async throws -> ResponseObject {
         let query: CreateModelResponseQuery
         
         if let outputType {
@@ -104,6 +104,6 @@ public extension [any ConversationItem] {
             query = CreateModelResponseQuery(input: .inputItemList(self.asOpenAIMessages), model: model)
         }
         
-        return try await OpenAI.shared.responses.createResponse(query: query)
+        return try await openAIAPI.responses.createResponse(query: query)
     }
 }
