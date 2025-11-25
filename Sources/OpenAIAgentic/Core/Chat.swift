@@ -11,6 +11,8 @@ public final class Chat: Sendable {
     @MainActor internal var openAITranscript: [InputItem]
     @MainActor public var transcript: [any ConversationItem]
     
+    @MainActor public var systemPrompt: (@MainActor () -> String)? = nil
+    
     @MainActor public var lastImage: Data? {
         transcript
             .messages.compactMap { $0.content.imageData }.last

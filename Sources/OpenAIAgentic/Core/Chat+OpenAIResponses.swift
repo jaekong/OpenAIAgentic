@@ -5,8 +5,17 @@ import OpenAI
     func openAIQuery() -> CreateModelResponseQuery {
         let toolChoice: Components.Schemas.ToolChoiceOptions = self.isToolRequired ? .required : .auto
         
+        let inputList: [InputItem]
+        
+        if let systemPrompt {
+            let message = EasyInputMessage(role: .system, content: .textInput(systemPrompt()))
+            inputList = [.inputMessage(message)] + self.openAITranscript
+        } else {
+            inputList = self.openAITranscript
+        }
+        
         return CreateModelResponseQuery(
-            input: .inputItemList(self.openAITranscript),
+            input: .inputItemList(inputList),
             model: self.model,
             parallelToolCalls: true,
             reasoning: CreateModelResponseQuery.Schemas.Reasoning(effort: .low, summary: .none),
